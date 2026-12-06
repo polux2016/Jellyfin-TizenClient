@@ -34,7 +34,12 @@ $Sdb = Join-Path $TizenStudio 'tools\sdb.exe'
 
 function Invoke-Step([string]$Name, [scriptblock]$Block) {
     Write-Host "`n=== $Name ===" -ForegroundColor Cyan
-    & $Block
+    # Native tools (npm, git, tizen) write warnings to stderr; in Windows PowerShell 5.1 that
+    # would become a terminating error under 'Stop'. Judge success by exit code instead.
+    $global:LASTEXITCODE = 0
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $Block } finally { $ErrorActionPreference = $prev }
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$Name failed with exit code $LASTEXITCODE" }
 }
 
