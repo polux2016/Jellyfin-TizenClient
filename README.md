@@ -101,6 +101,36 @@ The script runs these steps:
 3. Runs `tizen build-web` and `tizen package -t wgt`, which signs the app with your certificate profile.
 4. With `-Install`, runs `tizen install` and `tizen run`.
 
+## Testing in the TV emulator (no TV needed)
+
+The Samsung TV emulator ships as the `TV-SAMSUNG-Public-Emulator` package, which runs the Tizen 10.0 TV image.
+
+On AMD CPUs, and on Intel CPUs with Hyper-V, it needs the Windows feature **Windows Hypervisor Platform**. Enable it from an elevated PowerShell, then reboot:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform
+```
+
+1. **Start the emulator.** It takes about 20 seconds to boot.
+   ```powershell
+   C:\tizen-studio\tools\emulator\bin\em-cli.bat launch -n T-samsung-10.0-x86_64
+   ```
+2. **Allow the emulator in your certificate.** The emulator only accepts apps signed with a **Samsung** certificate whose distributor certificate includes the emulator's DUID.
+   - Get the DUID with:
+     ```powershell
+     C:\tizen-studio\tools\sdb.exe shell 0 getduid
+     ```
+   - Add it in the Certificate Manager.
+3. **Build, install and launch.**
+   ```powershell
+   ./scripts/build.ps1 -SkipWeb -Profile JellyfinSamsung -Install
+   ```
+4. **Control the app.**
+   - Use the remote on the right side of the emulator window.
+   - Or use the PC keyboard: arrow keys to move, Enter to select, Esc or Backspace for Back.
+
+Video playback in the emulator uses software decoding, so it is not representative of a real TV. Test playback on real hardware before publishing.
+
 ## Debugging on the TV
 
 ```powershell

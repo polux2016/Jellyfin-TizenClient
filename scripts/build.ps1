@@ -110,7 +110,9 @@ if ($Install) {
     if ($TvIp) {
         Invoke-Step "Connect to TV $TvIp" { & $Sdb connect $TvIp }
     }
-    $Target = (& $Sdb devices | Select-Object -Skip 1 | Where-Object { $_ -match '\sdevice\s' } | Select-Object -First 1) -split '\s+' | Select-Object -Last 1
+    # `sdb devices` lines look like: "<serial>   device   <name>" (tab-separated, often with trailing spaces)
+    $line = & $Sdb devices | Select-Object -Skip 1 | Where-Object { $_ -match '\sdevice\s' } | Select-Object -First 1
+    $Target = if ($line) { ($line.Trim() -split '\s+')[-1] } else { $null }
     if (-not $Target) { throw 'No TV connected. Enable Developer Mode on the TV and pass -TvIp.' }
     Invoke-Step "Install on $Target" { & $Tizen install -n $Wgt.Name -t $Target -- $Wgt.DirectoryName }
     Invoke-Step 'Launch app' { & $Tizen run -p 'JFTizenCli.JellyfinTizenClient' -t $Target }

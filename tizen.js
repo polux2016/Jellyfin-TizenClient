@@ -199,4 +199,17 @@
     }
 
     window.addEventListener('viewshow', updateKeys);
+
+    // When a form is submitted (e.g. "Connect" on Add Server, "Sign In" on login), the Samsung
+    // on-screen keyboard may still be open. While it is open the web view is shrunk to the top
+    // part of the screen, so jellyfin-web's loading spinner (position: fixed; top: 50%) lands
+    // on top of the form buttons. Blurring the focused field closes the keyboard first, the
+    // view returns to full height and the spinner is centred on the whole screen again.
+    // Capture phase so this runs before jellyfin-web's own submit handlers show the spinner.
+    document.addEventListener('submit', function () {
+        var active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+            active.blur();
+        }
+    }, true);
 })();
