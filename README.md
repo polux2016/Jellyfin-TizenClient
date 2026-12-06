@@ -15,7 +15,11 @@ It packages the official [jellyfin-web](https://github.com/jellyfin/jellyfin-web
 
 jellyfin-web is transpiled for Chrome 47+, the browser engine in Tizen 3.0, so one package runs on every supported year.
 
-Use a jellyfin-web version that matches your Jellyfin **server** version. The default is `release-10.11.z`; change it with `-WebRef`.
+**Server requirement: Jellyfin 10.11.x.** The app bundles jellyfin-web from the `release-10.11.z` branch.
+- 10.10 servers usually connect, but they are not supported.
+- Servers older than 10.10 are refused with *"This server needs to be updated"*.
+
+To target another server version, rebuild with `-WebRef` (for example `-WebRef release-10.10.z`).
 
 ## Prerequisites (Windows)
 
