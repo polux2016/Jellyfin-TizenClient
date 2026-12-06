@@ -21,7 +21,7 @@ node_modules/
 *.crt
 *.key
 *.pwd
-/certificates/
+/certificates/*
 /SamsungCertificate/
 profiles.xml
 device-profile.xml
